@@ -13,12 +13,20 @@ template <typename TArrayType>
 class TArrayAccessor : public CArrayAccessor
 {
 protected:
+#ifdef NIFLECTDEV_DECOUPLING_ACCESSOR_AND_TYPE
+	virtual bool SaveImpl(Niflect::CNiflectType* type, const Niflect::InstanceType* base, CRwNode* rw) const override
+#else
 	virtual bool SaveImpl(const InstanceType* base, CRwNode* rw) const override
+#endif
 	{
 		auto& instance = *static_cast<const TArrayType*>(base);
 		ASSERT(!rw->IsArray());
 		auto rwArray = rw->ToArray();
+#ifdef NIFLECTDEV_DECOUPLING_ACCESSOR_AND_TYPE
+		auto elemType = type->GetElementType();
+#else
 		auto elemType = this->GetElementType();
+#endif
 		for (auto idx = 0; idx < instance.size(); ++idx)
 		{
 			auto rwItem = CreateRwNode();
@@ -28,12 +36,20 @@ protected:
 		}
 		return true;
 	}
+#ifdef NIFLECTDEV_DECOUPLING_ACCESSOR_AND_TYPE
+	virtual bool LoadImpl(Niflect::CNiflectType* type, Niflect::InstanceType* base, const CRwNode* rw) const override
+#else
 	virtual bool LoadImpl(InstanceType* base, const CRwNode* rw) const override
+#endif
 	{
 		auto& instance = *static_cast<TArrayType*>(base);
 		ASSERT(rw->IsArray());
 		auto rwArray = rw->GetArray();
+#ifdef NIFLECTDEV_DECOUPLING_ACCESSOR_AND_TYPE
+		auto elemType = type->GetElementType();
+#else
 		auto elemType = this->GetElementType();
+#endif
 		instance.resize(rwArray->GetItemsCount());
 		for (auto idx = 0; idx < instance.size(); ++idx)
 		{
@@ -43,10 +59,18 @@ protected:
 		}
 		return true;
 	}
+#ifdef NIFLECTDEV_DECOUPLING_ACCESSOR_AND_TYPE
+	virtual bool BuildInstanceNodeImpl(Niflect::CNiflectType* type, CRwInstanceNode* node) const override
+#else
 	virtual bool BuildInstanceNodeImpl(CRwInstanceNode* node) const override
+#endif
 	{
 		auto& instance = *static_cast<TArrayType*>(node->GetBase());
+#ifdef NIFLECTDEV_DECOUPLING_ACCESSOR_AND_TYPE
+		auto elemType = type->GetElementType();
+#else
 		auto elemType = this->GetElementType();
+#endif
 		uint32 idx = 0;
 		for (auto& it : instance)
 		{

@@ -19,6 +19,13 @@ public:
 //	}
 };
 
+#ifdef NIFLECTDEV_DECOUPLING_ACCESSOR_AND_TYPE
+static Niflect::CNiflectType* GetAccessorType(Niflect::CNiflectType* ownerType)
+{
+	auto accessor = ownerType->GetDerivedAccessor<CAccessor>();
+	return accessor->GetType();
+}
+#else
 static CAccessor* GetAccessor(Niflect::CNiflectType* ownerType)
 {
 	auto accessor = ownerType->GetDerivedAccessor<CAccessor>();
@@ -29,3 +36,4 @@ static Niflect::CNiflectType* GetAccessorType(Niflect::CNiflectType* ownerType)
 	auto accessor = GetAccessor(ownerType);
 	return accessor->GetType();
 }
+#endif

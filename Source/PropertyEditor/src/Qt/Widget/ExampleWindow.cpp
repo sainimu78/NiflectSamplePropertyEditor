@@ -64,7 +64,11 @@ static void BuildPropertyFromRwNodeRecurs(CPropertyEditContext* editCtx, Niflect
 	}
 	else if (rw->IsArray())
 	{
+#ifdef NIFLECTDEV_DECOUPLING_ACCESSOR_AND_TYPE
+		auto elemType = ownerType->GetElementType();
+#else
 		auto elemType = GetAccessor(ownerType)->GetElementType();
+#endif
 		ASSERT(elemType == NULL || rw->IsArray());
 		auto rwArray = rw->GetArray();
 		auto& propType = g_mapAcsToPropType.at(GetAccessorType(elemType));

@@ -9,9 +9,17 @@ public:
 	virtual Niflect::CNiflectType* GetType() const override { return Niflect::StaticGetType<CCompoundAccessor>(); }
 
 protected:
+#ifdef NIFLECTDEV_DECOUPLING_ACCESSOR_AND_TYPE
+	virtual bool SaveImpl(Niflect::CNiflectType* type, const Niflect::InstanceType* base, CRwNode* rw) const override
+#else
 	virtual bool SaveImpl(const InstanceType* base, CRwNode* rw) const override
+#endif
 	{
-		for (auto& it : this->GetOwnerType()->GetFields())
+#ifdef NIFLECTDEV_DECOUPLING_ACCESSOR_AND_TYPE
+#else
+		auto type = this->GetOwnerType();
+#endif
+		for (auto& it : type->GetFields())
 		{
 			NIFLECT_ASSERT(!it.GetName().empty());
 			auto rwField = CreateRwNode();
@@ -20,9 +28,17 @@ protected:
 		}
 		return true;
 	}
+#ifdef NIFLECTDEV_DECOUPLING_ACCESSOR_AND_TYPE
+	virtual bool LoadImpl(Niflect::CNiflectType* type, Niflect::InstanceType* base, const CRwNode* rw) const override
+#else
 	virtual bool LoadImpl(InstanceType* base, const CRwNode* rw) const override
+#endif
 	{
-		for (auto& it : this->GetOwnerType()->GetFields())
+#ifdef NIFLECTDEV_DECOUPLING_ACCESSOR_AND_TYPE
+#else
+		auto type = this->GetOwnerType();
+#endif
+		for (auto& it : type->GetFields())
 		{
 			NIFLECT_ASSERT(!it.GetName().empty());
 			if (auto rwField = FindRwNode(rw, it.GetName()))
@@ -30,9 +46,17 @@ protected:
 		}
 		return true;
 	}
+#ifdef NIFLECTDEV_DECOUPLING_ACCESSOR_AND_TYPE
+	virtual bool BuildInstanceNodeImpl(Niflect::CNiflectType* type, CRwInstanceNode* node) const override
+#else
 	virtual bool BuildInstanceNodeImpl(CRwInstanceNode* node) const override
+#endif
 	{
-		for (auto& it : this->GetOwnerType()->GetFields())
+#ifdef NIFLECTDEV_DECOUPLING_ACCESSOR_AND_TYPE
+#else
+		auto type = this->GetOwnerType();
+#endif
+		for (auto& it : type->GetFields())
 		{
 			NIFLECT_ASSERT(!it.GetName().empty());
 			auto fieldNode = CreateRwInstanceNode();
